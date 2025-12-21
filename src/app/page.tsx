@@ -2,14 +2,45 @@ import { logout } from "@/actions/auth";
 import pool from "@/lib/db";
 import IncidentForm from "@/components/IncidentForm";
 import IncidentActions from "@/components/IncidentActions";
-import Sidebar from "@/components/Sidebar";
 import Charts from "@/components/Charts";
+import FilterBar from "@/components/FilterBar";
+import { Suspense } from "react";
 
-export default async function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ search?: string; severity?: string; status?: string }>;
+}) {
   let errors: any[] = [];
+  const params = await searchParams;
 
   try {
-    const [rows] = await pool.query("SELECT * FROM incidents ORDER BY created_at DESC");
+    let query = "SELECT * FROM incidents";
+    const queryParams: any[] = [];
+    const conditions: string[] = [];
+
+    if (params?.search) {
+      conditions.push("(title LIKE ? OR description LIKE ?)");
+      queryParams.push(`%${params.search}%`, `%${params.search}%`);
+    }
+
+    if (params?.severity) {
+      conditions.push("severity = ?");
+      queryParams.push(params.severity);
+    }
+
+    if (params?.status) {
+      conditions.push("status = ?");
+      queryParams.push(params.status);
+    }
+
+    if (conditions.length > 0) {
+      query += " WHERE " + conditions.join(" AND ");
+    }
+
+    query += " ORDER BY created_at DESC";
+
+    const [rows] = await pool.query(query, queryParams);
     errors = rows as any[];
   } catch (error) {
     console.error("Failed to fetch incidents:", error);
@@ -33,43 +64,34 @@ export default async function Home() {
   ];
 
   return (
-    <div className="flex min-h-screen bg-slate-50 font-sans text-slate-900">
-      <Sidebar />
+    <div className="min-h-screen bg-slate-50 font-sans text-slate-900">
 
-      <div className="flex-1 ml-64 p-10">
+      {/* Navigation Bar */}
+      <nav className="bg-[#0B1120] text-white px-10 py-4 flex items-center justify-between sticky top-0 z-50">
+        <div className="flex items-center gap-8">
+          <h1 className="text-xl font-bold italic tracking-wider text-blue-400">ERRORXPLORER</h1>
+          <a href="/#recent-incidents" className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-lg shadow-blue-900/20">
+            Dashboard
+          </a>
+        </div>
 
-        {/* Header */}
-        <div className="flex justify-between items-center mb-10">
-          <h1 className="text-2xl font-bold text-slate-800 tracking-tight">System Health Dashboard</h1>
-
-          <div className="flex items-center gap-4 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
-            <input
-              type="text"
-              placeholder="Search..."
-              className="bg-transparent border-none text-sm px-4 focus:outline-none w-64 placeholder:text-slate-400"
-            />
-            <div className="h-6 w-px bg-slate-200"></div>
-            <select className="bg-transparent text-sm font-medium text-slate-600 focus:outline-none cursor-pointer">
-              <option>All Severity</option>
-              <option>High</option>
-              <option>Low</option>
-            </select>
-            <select className="bg-transparent text-sm font-medium text-slate-600 focus:outline-none cursor-pointer">
-              <option>All Status</option>
-              <option>Open</option>
-              <option>In Progress</option>
-              <option>Resolved</option>
-            </select>
-            <button className="bg-[#1e293b] text-white px-6 py-2 rounded-xl text-sm font-bold hover:bg-slate-700 transition">
-              Filter
-            </button>
-          </div>
-
+        <div className="flex items-center gap-4">
+          <a href="/profile" className="text-slate-300 hover:text-white px-4 py-2 rounded-lg text-sm font-medium transition">
+            Profile
+          </a>
           <form action={logout}>
-            <button className="bg-red-500 hover:bg-red-600 text-white px-6 py-2.5 rounded-xl font-bold transition shadow-lg shadow-red-500/20">
+            <button className="bg-red-500 hover:bg-red-600 text-white px-6 py-2 rounded-xl text-sm font-bold transition shadow-lg shadow-red-500/20">
               Logout
             </button>
           </form>
+        </div>
+      </nav>
+
+      <div className="p-10 max-w-7xl mx-auto">
+
+        {/* Page Header */}
+        <div className="flex justify-between items-center mb-10">
+          <h1 className="text-2xl font-bold text-slate-800 tracking-tight">System Health Dashboard</h1>
         </div>
 
         {/* Form */}
@@ -104,6 +126,14 @@ export default async function Home() {
         {/* Charts */}
         <Charts severityData={severityData} statusData={statusData} />
 
+        {/* Error List Header & Filters */}
+        <div id="recent-incidents" className="flex justify-between items-center mb-6 pt-20 -mt-20">
+          <h2 className="text-xl font-bold text-slate-800">Recent Incidents</h2>
+          <Suspense fallback={<div className="text-sm text-slate-400">Loading filters...</div>}>
+            <FilterBar />
+          </Suspense>
+        </div>
+
         {/* Error List */}
         <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
           <div className="p-6 border-b border-slate-50 bg-white grid grid-cols-12 gap-4">
@@ -120,10 +150,10 @@ export default async function Home() {
 
                 <div className="col-span-3">
                   <span className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider ${error.severity === 'High' || error.severity === 'Critical'
-                      ? 'bg-red-100 text-red-600'
-                      : error.severity === 'Low'
-                        ? 'bg-blue-100 text-blue-600'
-                        : 'bg-orange-100 text-orange-600'
+                    ? 'bg-red-100 text-red-600'
+                    : error.severity === 'Low'
+                      ? 'bg-blue-100 text-blue-600'
+                      : 'bg-orange-100 text-orange-600'
                     }`}>
                     {error.severity}
                   </span>
