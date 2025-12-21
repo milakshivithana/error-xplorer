@@ -2,7 +2,7 @@ import pool from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { logout } from "./actions/auth";
+import { logout } from "../actions/auth";
 import Charts from "../components/Charts";
 
 // Error එකක් මකා දැමීම සඳහා

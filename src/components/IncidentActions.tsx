@@ -1,6 +1,6 @@
 "use client";
 
-import { deleteError, markInProgress, resolveError } from "@/app/actions/errors";
+import { deleteError, markInProgress, resolveError } from "@/actions/errors";
 import toast from "react-hot-toast";
 
 interface IncidentActionsProps {

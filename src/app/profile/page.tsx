@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers';
-import { updateProfile } from '../actions/profile';
+import { updateProfile } from '../../actions/profile';
 import Link from 'next/link';
 
 export default async function ProfilePage() {

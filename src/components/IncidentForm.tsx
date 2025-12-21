@@ -1,6 +1,6 @@
 "use client";
 
-import { addError } from "@/app/actions/errors";
+import { addError } from "@/actions/errors";
 import toast from "react-hot-toast";
 import { useRef } from "react";
 
