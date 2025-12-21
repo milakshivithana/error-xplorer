@@ -1,29 +1,25 @@
-'use server';
+"use server";
 
-import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
+import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 
-export async function login(email: string) {
-    // Simulate login delay
-    await new Promise((resolve) => setTimeout(resolve, 500));
+// Login Function
+export async function login(formData: FormData) {
+  const email = formData.get("email");
+  const password = formData.get("password");
 
-    const name = email.split('@')[0];
-
-    // Set cookies
-    const cookieStore = await cookies();
-    cookieStore.set('isLoggedIn', 'true');
-    cookieStore.set('userName', name);
-    cookieStore.set('userEmail', email);
-
-    // Redirect to home
-    redirect('/');
+  console.log("User trying to login:", email);
+  
+  // මෙතැනට පසුව නියම Login Logic එක දාන්න පුළුවන්
+  
+  redirect("/"); // සාර්ථක නම් Dashboard එකට යවන්න
 }
 
+// Logout Function (මෙය තමයි අලුතින් එකතු කළේ)
 export async function logout() {
-    const cookieStore = await cookies();
-    cookieStore.delete('isLoggedIn');
-    cookieStore.delete('userName');
-    cookieStore.delete('userEmail');
-
-    redirect('/');
+  // Session clear කරන logic එක මෙතනට එන්න ඕනේ
+  console.log("Logging out...");
+  
+  // Login පිටුවට යවන්න
+  redirect("/login");
 }
