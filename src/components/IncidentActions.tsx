@@ -34,24 +34,15 @@ export default function IncidentActions({ id, status }: IncidentActionsProps) {
             {status !== 'Resolved' && (
                 <button
                     onClick={handleResolve}
-                    className="bg-emerald-500 text-white px-3 py-1 rounded-lg text-[10px] font-bold hover:bg-emerald-600 transition"
+                    className="bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-1.5 rounded-full text-[12px] font-bold transition shadow-sm shadow-emerald-200"
                 >
                     Resolve
                 </button>
             )}
 
-            {status !== 'Resolved' && status !== 'In Progress' && (
-                <button
-                    onClick={handleMarkInProgress}
-                    className="bg-amber-500 text-white px-3 py-1 rounded-lg text-[10px] font-bold hover:bg-amber-600 transition"
-                >
-                    In Progress
-                </button>
-            )}
-
             <button
                 onClick={handleDelete}
-                className="bg-rose-500 text-white px-3 py-1 rounded-lg text-[10px] font-bold hover:bg-rose-600 transition"
+                className="bg-rose-500 hover:bg-rose-600 text-white px-4 py-1.5 rounded-full text-[12px] font-bold transition shadow-sm shadow-rose-200"
             >
                 Delete
             </button>
